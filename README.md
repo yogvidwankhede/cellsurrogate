@@ -138,6 +138,9 @@ make smoke
 
 ## Speed
 
+One CPU thread on an Apple M4 Max. The machine was shared and busy during timing, so read these
+as rough.
+
 <!-- table:speed -->
 |  | One cell at a time (ms) | Batched, per cell (ms) |
 |---|---|---|
