@@ -1,0 +1,75 @@
+{
+ "simulations": {
+  "train": 2000,
+  "calibration": 300,
+  "test": 500,
+  "out_of_range": 500,
+  "failed": 0
+ },
+ "in_range": {
+  "nearest_neighbour": {
+   "voltage_rmse_mv_median": 8.942315890835214,
+   "voltage_rmse_mv_p95": 30.611948475785937,
+   "capacity_mae_ah": 0.02740581678578586,
+   "capacity_mae_percent": 0.6071447923419772
+  },
+  "quadratic_ridge": {
+   "voltage_rmse_mv_median": 5.556457519203776,
+   "voltage_rmse_mv_p95": 19.73148709668036,
+   "capacity_mae_ah": 0.04923200147630074,
+   "capacity_mae_percent": 1.044888724516841
+  },
+  "neural_ensemble": {
+   "voltage_rmse_mv_median": 0.0704122304643188,
+   "voltage_rmse_mv_p95": 0.3029003557252236,
+   "capacity_mae_ah": 0.00039334007586886257,
+   "capacity_mae_percent": 0.00830062502351989
+  },
+  "curve_coverage_at_nominal_90": 0.91
+ },
+ "out_of_range": {
+  "nearest_neighbour": {
+   "voltage_rmse_mv_median": 88.27786903475729,
+   "voltage_rmse_mv_p95": 505.98991772297785,
+   "capacity_mae_ah": 0.9899607387200943,
+   "capacity_mae_percent": 335.29230496598274
+  },
+  "quadratic_ridge": {
+   "voltage_rmse_mv_median": 37.824006309362105,
+   "voltage_rmse_mv_p95": 439.0178664402198,
+   "capacity_mae_ah": 0.9308955405328845,
+   "capacity_mae_percent": 312.9119808525937
+  },
+  "neural_ensemble": {
+   "voltage_rmse_mv_median": 6.01549519409679,
+   "voltage_rmse_mv_p95": 432.1712035801221,
+   "capacity_mae_ah": 0.8176606459658214,
+   "capacity_mae_percent": 312.43188738298954
+  },
+  "curve_coverage_at_nominal_90": 0.606
+ },
+ "out_of_range_split": {
+  "delivers_over_half_capacity": {
+   "n": 403,
+   "median_electrolyte_mol_m3": 1068.9705796755045,
+   "neural_ensemble": {
+    "voltage_rmse_mv_median": 3.600183804160755,
+    "voltage_rmse_mv_p95": 36.894235062362796,
+    "capacity_mae_ah": 0.036922452481677,
+    "capacity_mae_percent": 1.0411070711766197
+   }
+  },
+  "collapses_early": {
+   "n": 97,
+   "median_electrolyte_mol_m3": 653.8983708946909,
+   "neural_ensemble": {
+    "voltage_rmse_mv_median": 365.2199585259131,
+    "voltage_rmse_mv_p95": 515.4884667505823,
+    "capacity_mae_ah": 4.061346130234999,
+    "capacity_mae_percent": 1606.1482220805217
+   }
+  }
+ },
+ "seconds_per_simulation": 0.0033008073315475926,
+ "seconds_per_ensemble_prediction": 8.98975000018254e-05
+}
