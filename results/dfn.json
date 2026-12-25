@@ -1,0 +1,390 @@
+{
+ "cells_requested": 500,
+ "in_range": {
+  "n": 500,
+  "failed": 0,
+  "spme_vs_dfn_rmse_mv": {
+   "median": 3.8601674571903706,
+   "p95": 10.393191066746525
+  },
+  "surrogate_vs_spme_rmse_mv": {
+   "median": 0.07105540085598266,
+   "p95": 0.313315051134333
+  },
+  "surrogate_vs_dfn_rmse_mv": {
+   "median": 3.863130274942187,
+   "p95": 10.434617003529803
+  },
+  "spme_vs_dfn_capacity_ah": {
+   "median": 0.0002127629057175895,
+   "p95": 0.002830946699933622
+  },
+  "collapse": {
+   "spme": 0,
+   "dfn": 0,
+   "both": 0
+  }
+ },
+ "mesh_check": [
+  {
+   "inputs": [
+    2.4153741692233464,
+    0.7633488421531457,
+    2.7803466973032607,
+    504.44140435584194
+   ],
+   "spme_default": {
+    "capacity_ah": 0.11100765334465693,
+    "lowest_electrolyte_ratio": -0.0859944872106477
+   },
+   "spme_fine": {
+    "capacity_ah": 0.11326583886468522,
+    "lowest_electrolyte_ratio": -0.09255606347486917
+   },
+   "dfn_default": {
+    "capacity_ah": 2.588391814775543,
+    "lowest_electrolyte_ratio": -4.500982541202752e-06
+   },
+   "dfn_fine": {
+    "capacity_ah": 2.602402193646899,
+    "lowest_electrolyte_ratio": -3.6140341189249344e-09
+   }
+  },
+  {
+   "inputs": [
+    2.3764338171832753,
+    2.7776345200481636,
+    0.9303859253864599,
+    578.7201505106549
+   ],
+   "spme_default": {
+    "capacity_ah": 0.15561080504073352,
+    "lowest_electrolyte_ratio": -0.07857096032009868
+   },
+   "spme_fine": {
+    "capacity_ah": 0.1563528236385993,
+    "lowest_electrolyte_ratio": -0.07898914407642926
+   },
+   "dfn_default": {
+    "capacity_ah": 2.523986516168276,
+    "lowest_electrolyte_ratio": -1.468072446400717e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 2.5411059283142703,
+    "lowest_electrolyte_ratio": -1.5000312601516532e-08
+   }
+  },
+  {
+   "inputs": [
+    2.3495585804295334,
+    2.805767799333602,
+    2.4690356864528624,
+    618.8421789471845
+   ],
+   "spme_default": {
+    "capacity_ah": 0.18830524544450739,
+    "lowest_electrolyte_ratio": -0.0745274263022575
+   },
+   "spme_fine": {
+    "capacity_ah": 0.1953019552213374,
+    "lowest_electrolyte_ratio": -0.08179219436542534
+   },
+   "dfn_default": {
+    "capacity_ah": 3.260866908611361,
+    "lowest_electrolyte_ratio": -2.42847048774131e-06
+   },
+   "dfn_fine": {
+    "capacity_ah": 3.276032847375594,
+    "lowest_electrolyte_ratio": -5.022721763953902e-10
+   }
+  },
+  {
+   "inputs": [
+    2.245678150588879,
+    0.39353096731383874,
+    2.1250183862826715,
+    603.4518203708296
+   ],
+   "spme_default": {
+    "capacity_ah": 0.20940270882995296,
+    "lowest_electrolyte_ratio": -0.07472653466969434
+   },
+   "spme_fine": {
+    "capacity_ah": 0.2197614484789914,
+    "lowest_electrolyte_ratio": -0.08229157106679202
+   },
+   "dfn_default": {
+    "capacity_ah": 3.4412474164847335,
+    "lowest_electrolyte_ratio": -1.5782441172090975e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 3.4633757298495653,
+    "lowest_electrolyte_ratio": -6.510415610438977e-09
+   }
+  },
+  {
+   "inputs": [
+    2.2048647455647425,
+    2.8455699336487514,
+    2.0972750258075346,
+    633.3957554516932
+   ],
+   "spme_default": {
+    "capacity_ah": 0.2677434206209142,
+    "lowest_electrolyte_ratio": -0.07141441052148574
+   },
+   "spme_fine": {
+    "capacity_ah": 0.2852068004515791,
+    "lowest_electrolyte_ratio": -0.07797621503183326
+   },
+   "dfn_default": {
+    "capacity_ah": 3.7202961995259525,
+    "lowest_electrolyte_ratio": -6.137304887633822e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 3.7379520527233403,
+    "lowest_electrolyte_ratio": -6.027594606398103e-09
+   }
+  },
+  {
+   "inputs": [
+    2.1254356654269677,
+    1.8921977214258736,
+    0.5687743976819972,
+    621.8786986941186
+   ],
+   "spme_default": {
+    "capacity_ah": 0.3295925404246672,
+    "lowest_electrolyte_ratio": -0.06702589314526548
+   },
+   "spme_fine": {
+    "capacity_ah": 0.32805303074344894,
+    "lowest_electrolyte_ratio": -0.0649337622220912
+   },
+   "dfn_default": {
+    "capacity_ah": 3.0698514930341325,
+    "lowest_electrolyte_ratio": -2.263527082336345e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 3.0810850777115157,
+    "lowest_electrolyte_ratio": -5.844342630959537e-10
+   }
+  },
+  {
+   "inputs": [
+    2.4353413708608294,
+    2.320947545460184,
+    2.5866106353601084,
+    874.5478784176256
+   ],
+   "spme_default": {
+    "capacity_ah": 0.3773805839822645,
+    "lowest_electrolyte_ratio": -0.05759312733949836
+   },
+   "spme_fine": {
+    "capacity_ah": 0.3863512507987615,
+    "lowest_electrolyte_ratio": -0.057947531448976124
+   },
+   "dfn_default": {
+    "capacity_ah": 3.9584047703647887,
+    "lowest_electrolyte_ratio": -8.058606497380753e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 3.982664182170307,
+    "lowest_electrolyte_ratio": -3.01361568448242e-09
+   }
+  },
+  {
+   "inputs": [
+    2.292257394615198,
+    2.8037926805456506,
+    1.7715352676747516,
+    849.5410164810874
+   ],
+   "spme_default": {
+    "capacity_ah": 0.7610289573578161,
+    "lowest_electrolyte_ratio": -0.04393064655257571
+   },
+   "spme_fine": {
+    "capacity_ah": 1.3815490992937092,
+    "lowest_electrolyte_ratio": -0.042196133614849106
+   },
+   "dfn_default": {
+    "capacity_ah": 4.155336228528227,
+    "lowest_electrolyte_ratio": -2.137035374376604e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 4.173855238629282,
+    "lowest_electrolyte_ratio": -1.4129407678250873e-10
+   }
+  },
+  {
+   "inputs": [
+    1.9829359773132575,
+    2.274048650067559,
+    2.506546842963248,
+    555.4574805445942
+   ],
+   "spme_default": {
+    "capacity_ah": 1.0653002560194074,
+    "lowest_electrolyte_ratio": -0.06188656597093132
+   },
+   "spme_fine": {
+    "capacity_ah": 1.4018625308976644,
+    "lowest_electrolyte_ratio": -0.06012857030620617
+   },
+   "dfn_default": {
+    "capacity_ah": 4.338106544817713,
+    "lowest_electrolyte_ratio": -3.904030777429795e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 4.348761142615708,
+    "lowest_electrolyte_ratio": -5.257791243680112e-10
+   }
+  },
+  {
+   "inputs": [
+    2.275106168770042,
+    1.1136560846690569,
+    1.5867768074927076,
+    891.552026191789
+   ],
+   "spme_default": {
+    "capacity_ah": 2.4453191878307448,
+    "lowest_electrolyte_ratio": -0.019713401011666822
+   },
+   "spme_fine": {
+    "capacity_ah": 3.2032827193630817,
+    "lowest_electrolyte_ratio": -0.01765662356007911
+   },
+   "dfn_default": {
+    "capacity_ah": 4.28821212610864,
+    "lowest_electrolyte_ratio": -1.1153361806962375e-07
+   },
+   "dfn_fine": {
+    "capacity_ah": 4.30744250946883,
+    "lowest_electrolyte_ratio": 2.238578578621354e-09
+   }
+  }
+ ],
+ "far": {
+  "n": 497,
+  "failed": 3,
+  "spme_vs_dfn_rmse_mv": {
+   "median": 20.998183283651706,
+   "p95": 436.44707034270135
+  },
+  "surrogate_vs_spme_rmse_mv": {
+   "median": 6.494879515961036,
+   "p95": 433.77832882009
+  },
+  "surrogate_vs_dfn_rmse_mv": {
+   "median": 23.09632451044523,
+   "p95": 58.69005414611971
+  },
+  "spme_vs_dfn_capacity_ah": {
+   "median": 0.012155933771189176,
+   "p95": 3.3039620349793037
+  },
+  "collapse": {
+   "spme": 97,
+   "dfn": 7,
+   "both": 7
+  },
+  "margin_detector_on_dfn": {
+   "auroc": 0.9448979591836735,
+   "recall": 1.0,
+   "false_alarm_rate": 0.20612244897959184,
+   "precision": 0.06481481481481481,
+   "flagged_fraction": 0.21730382293762576
+  },
+  "accepted_surrogate_vs_dfn_rmse_mv": {
+   "median": 18.909946073242136,
+   "p95": 41.10726266629179
+  },
+  "accepted_surrogate_vs_spme_bad_fraction": 0.23136246786632392
+ },
+ "config": {
+  "output": "results",
+  "sizes": {
+   "train": 2000,
+   "calibration": 300,
+   "test": 500,
+   "far": 2000,
+   "pool": 1000
+  },
+  "data_seeds": {
+   "train": 1,
+   "calibration": 2,
+   "test": 3,
+   "far": 4,
+   "pool": 5
+  },
+  "model_seeds": [
+   0,
+   1,
+   2
+  ],
+  "models": [
+   "nearest_neighbour",
+   "quadratic_ridge",
+   "kernel_ridge",
+   "mlp_ensemble",
+   "mlp_ensemble_physics",
+   "deeponet_ensemble"
+  ],
+  "ensemble": {
+   "members": 5,
+   "epochs": 1500,
+   "width": 128
+  },
+  "bad_curve_mv": 10.0,
+  "conformal": {
+   "coverage": 0.9,
+   "recalibration_labels": [
+    20,
+    50,
+    100,
+    200,
+    400
+   ],
+   "draws": 200,
+   "tilted_cells": 1000
+  },
+  "active": {
+   "budgets": [
+    0,
+    50,
+    100,
+    200,
+    400
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "epochs": 600,
+   "pool": 4000,
+   "pool_seed": 6,
+   "strategies": [
+    "random",
+    "disagreement",
+    "physics_boundary",
+    "random_physics_inputs"
+   ]
+  },
+  "fidelity_cells": 500,
+  "speed": {
+   "cells": 200,
+   "repeats": 5
+  }
+ },
+ "environment": {
+  "python": "3.12.15",
+  "machine": "arm64",
+  "numpy": "2.5.5",
+  "torch": "2.16.0",
+  "pybamm": "26.12.1.0"
+ }
+}

@@ -1,11 +1,21 @@
 name: ci
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYBAMM_DISABLE_TELEMETRY: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -r requirements.txt
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt ruff==0.17.6
+      - run: ruff check .
       - run: python -m unittest discover -s tests -t . -v
+      - run: python -m cellsurrogate.report --check
+      - run: scripts/run_all.sh configs/smoke.json
+      - run: python -m cellsurrogate.figures

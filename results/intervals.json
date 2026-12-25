@@ -1,0 +1,170 @@
+{
+ "resamples": 2000,
+ "test_median_mv": {
+  "value": 0.0718223825097084,
+  "low": 0.06818673014640808,
+  "high": 0.07761238515377045,
+  "n": 500
+ },
+ "far_not_collapsed_median_mv": {
+  "value": 3.70841646194458,
+  "low": 3.4620396912097933,
+  "high": 4.099323594570159,
+  "n": 1614
+ },
+ "far_collapsed_median_mv": {
+  "value": 364.38238525390625,
+  "low": 356.9757080078125,
+  "high": 369.7059631347656,
+  "n": 386
+ },
+ "depletion_auroc": {
+  "value": 0.9996115594763436,
+  "low": 0.9992904445824542,
+  "high": 0.9998537143611874,
+  "n": 2000
+ },
+ "collapse_recall": {
+  "value": 1.0,
+  "low": 0.9901460996674916,
+  "high": 1.0,
+  "n": 386
+ },
+ "collapse_false_alarm": {
+  "value": 0.03593556381660471,
+  "low": 0.027901013675874872,
+  "high": 0.04617389534775958,
+  "n": 1614
+ },
+ "coverage_in_range": {
+  "value": 0.892,
+  "low": 0.8617453264524084,
+  "high": 0.9162771905321545,
+  "n": 500
+ },
+ "coverage_far": {
+  "value": 0.5555,
+  "low": 0.5336365782729531,
+  "high": 0.5771506294754774,
+  "n": 2000
+ },
+ "surrogate_vs_dfn_in_range_median_mv": {
+  "value": 3.863123655319214,
+  "low": 3.5167336463928223,
+  "high": 4.324614644050598,
+  "n": 500
+ },
+ "surrogate_vs_dfn_far_median_mv": {
+  "value": 23.09632682800293,
+  "low": 21.547534942626953,
+  "high": 25.519893646240234,
+  "n": 497
+ },
+ "dfn_cells_collapse_spme": {
+  "value": 0.19517102615694165,
+  "low": 0.16272018729251236,
+  "high": 0.23229794743460147,
+  "n": 497
+ },
+ "dfn_cells_collapse_dfn": {
+  "value": 0.014084507042253521,
+  "low": 0.006838920767359438,
+  "high": 0.028784046470911047,
+  "n": 497
+ },
+ "spme_vs_dfn_in_range_median_mv": {
+  "value": 3.860159158706665,
+  "low": 3.500847339630127,
+  "high": 4.329908847808838,
+  "n": 500
+ },
+ "spme_vs_dfn_far_median_mv": {
+  "value": 20.998193740844727,
+  "low": 19.32731056213379,
+  "high": 22.953277587890625,
+  "n": 497
+ },
+ "config": {
+  "output": "results",
+  "sizes": {
+   "train": 2000,
+   "calibration": 300,
+   "test": 500,
+   "far": 2000,
+   "pool": 1000
+  },
+  "data_seeds": {
+   "train": 1,
+   "calibration": 2,
+   "test": 3,
+   "far": 4,
+   "pool": 5
+  },
+  "model_seeds": [
+   0,
+   1,
+   2
+  ],
+  "models": [
+   "nearest_neighbour",
+   "quadratic_ridge",
+   "kernel_ridge",
+   "mlp_ensemble",
+   "mlp_ensemble_physics",
+   "deeponet_ensemble"
+  ],
+  "ensemble": {
+   "members": 5,
+   "epochs": 1500,
+   "width": 128
+  },
+  "bad_curve_mv": 10.0,
+  "conformal": {
+   "coverage": 0.9,
+   "recalibration_labels": [
+    20,
+    50,
+    100,
+    200,
+    400
+   ],
+   "draws": 200,
+   "tilted_cells": 1000
+  },
+  "active": {
+   "budgets": [
+    0,
+    50,
+    100,
+    200,
+    400
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "epochs": 600,
+   "pool": 4000,
+   "pool_seed": 6,
+   "strategies": [
+    "random",
+    "disagreement",
+    "physics_boundary",
+    "random_physics_inputs"
+   ]
+  },
+  "fidelity_cells": 500,
+  "speed": {
+   "cells": 200,
+   "repeats": 5
+  }
+ },
+ "environment": {
+  "python": "3.12.15",
+  "machine": "arm64",
+  "numpy": "2.5.5",
+  "torch": "2.16.0",
+  "pybamm": "26.12.1.0"
+ }
+}

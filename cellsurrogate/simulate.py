@@ -1,16 +1,28 @@
-"""Constant-current discharges of a lithium-ion cell (PyBaMM SPMe, Chen2020 parameters)."""
-import numpy as np
-import pybamm
+"""Constant-current discharges of a lithium-ion cell (PyBaMM, Chen2020 parameters)."""
+import os
+
+os.environ.setdefault("PYBAMM_DISABLE_TELEMETRY", "true")
+
+import numpy as np  # noqa: E402
+import pybamm  # noqa: E402
 
 POINTS = 50
 CAPACITY_AH = 5.0
 NAMES = ["c_rate", "neg_diffusivity_scale", "pos_diffusivity_scale", "electrolyte_mol_m3"]
 LOW = np.array([0.2, 0.3, 0.3, 500.0])
 HIGH = np.array([1.5, 3.0, 3.0, 1500.0])
+# Faster discharges than any in training, and the union of both ranges.
+FAR_LOW = np.array([1.5, 0.3, 0.3, 500.0])
+FAR_HIGH = np.array([2.5, 3.0, 3.0, 1500.0])
+# A cell has "collapsed" if it delivers less than half its nominal capacity.
+COLLAPSE_AH = 0.5 * CAPACITY_AH
 
 
 class Simulator:
-    def __init__(self):
+    """SPMe by default; pass model="DFN" for the higher-fidelity Doyle-Fuller-Newman model."""
+
+    def __init__(self, model="SPMe", num_threads=1, refine=1):
+        """refine > 1 multiplies the mesh points through the cell and tightens the solver."""
         params = pybamm.ParameterValues("Chen2020")
         neg = params["Negative particle diffusivity [m2.s-1]"]
         pos = params["Positive particle diffusivity [m2.s-1]"]
@@ -20,20 +32,49 @@ class Simulator:
             "Positive particle diffusivity [m2.s-1]": pos * pybamm.InputParameter("pos_scale"),
             "Initial concentration in electrolyte [mol.m-3]": pybamm.InputParameter("electrolyte"),
         })
-        self.sim = pybamm.Simulation(pybamm.lithium_ion.SPMe(), parameter_values=params,
-                                     solver=pybamm.IDAKLUSolver())
+        chemistry = getattr(pybamm.lithium_ion, model)()
+        mesh = {k: v * refine for k, v in chemistry.default_var_pts.items() if k.startswith("x_")}
+        tolerance = {} if refine == 1 else {"rtol": 1e-8, "atol": 1e-8}
+        self.sim = pybamm.Simulation(
+            chemistry, parameter_values=params, var_pts={**chemistry.default_var_pts, **mesh},
+            solver=pybamm.IDAKLUSolver(options={"num_threads": num_threads}, **tolerance))
+
+    @staticmethod
+    def inputs(x):
+        c_rate, neg, pos, electrolyte = map(float, x)
+        return {"current": c_rate * CAPACITY_AH, "neg_scale": neg, "pos_scale": pos,
+                "electrolyte": electrolyte}
+
+    def lowest_electrolyte(self, x):
+        """Capacity in Ah, and the lowest electrolyte concentration reached over the initial one."""
+        solution = self.sim.solve([0, 1.3 * 3600 / float(x[0])], inputs=self.inputs(x))
+        capacity = float(x[0]) * CAPACITY_AH * float(solution.t[-1]) / 3600
+        concentration = solution["Electrolyte concentration [mol.m-3]"].entries
+        return capacity, float(np.min(concentration)) / float(x[3])
 
     def run(self, x):
         """Return voltage at POINTS equal fractions of the discharge, and delivered capacity in Ah."""
-        c_rate, neg, pos, electrolyte = map(float, x)
-        current = c_rate * CAPACITY_AH
-        horizon = 1.3 * 3600 / c_rate
-        solution = self.sim.solve([0, horizon], inputs={"current": current, "neg_scale": neg,
-                                                        "pos_scale": pos, "electrolyte": electrolyte})
+        horizon = 1.3 * 3600 / float(x[0])
+        solution = self.sim.solve([0, horizon], inputs=self.inputs(x))
         end = float(solution.t[-1])
         t = np.linspace(0, end, POINTS)
-        return np.asarray(solution["Voltage [V]"](t), dtype=float), current * end / 3600
+        return (np.asarray(solution["Voltage [V]"](t), dtype=float),
+                float(x[0]) * CAPACITY_AH * end / 3600)
 
 
 def sample(n, seed, low=LOW, high=HIGH):
     return np.random.default_rng(seed).uniform(low, high, size=(n, len(low)))
+
+
+def dataset(sim, x):
+    """Simulate each row. Returns (rows that solved, [voltages..., capacity], number that failed)."""
+    rows, kept, failed = [], [], 0
+    for row in x:
+        try:
+            voltage, capacity = sim.run(row)
+        except pybamm.SolverError:
+            failed += 1
+            continue
+        rows.append(np.append(voltage, capacity))
+        kept.append(row)
+    return np.array(kept), np.array(rows), failed

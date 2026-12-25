@@ -1,0 +1,110 @@
+{
+ "cpu": "Apple M4 Max",
+ "threads": 1,
+ "cells": 200,
+ "repeats": 5,
+ "load_average_at_start": 23.0751953125,
+ "seconds_per_cell": {
+  "spme": 0.0041254024999943795,
+  "spme_batched": 0.002184209374991042,
+  "dfn": 0.012396699375003664,
+  "dfn_batched": 0.0112577670850078,
+  "ensemble_single": 5.361145998904249e-05,
+  "ensemble_batched": 3.386604000297666e-06,
+  "depletion_check_single": 0.0002098681249844958,
+  "depletion_check_batched": 6.21011670009466e-05
+ },
+ "spme_setup_and_first_solve_seconds": 0.10926154200205929,
+ "dfn_setup_and_first_solve_seconds": 0.09936650000236114,
+ "training_seconds": 35.70524695899803,
+ "speedup_over_spme": {
+  "single": 76.9500121958544,
+  "single_with_check": 15.657389548449078,
+  "batched": 644.9556472498883,
+  "batched_with_check": 33.35293508385775
+ },
+ "load_average_at_end": 19.1884765625,
+ "config": {
+  "output": "results",
+  "sizes": {
+   "train": 2000,
+   "calibration": 300,
+   "test": 500,
+   "far": 2000,
+   "pool": 1000
+  },
+  "data_seeds": {
+   "train": 1,
+   "calibration": 2,
+   "test": 3,
+   "far": 4,
+   "pool": 5
+  },
+  "model_seeds": [
+   0,
+   1,
+   2
+  ],
+  "models": [
+   "nearest_neighbour",
+   "quadratic_ridge",
+   "kernel_ridge",
+   "mlp_ensemble",
+   "mlp_ensemble_physics",
+   "deeponet_ensemble"
+  ],
+  "ensemble": {
+   "members": 5,
+   "epochs": 1500,
+   "width": 128
+  },
+  "bad_curve_mv": 10.0,
+  "conformal": {
+   "coverage": 0.9,
+   "recalibration_labels": [
+    20,
+    50,
+    100,
+    200,
+    400
+   ],
+   "draws": 200,
+   "tilted_cells": 1000
+  },
+  "active": {
+   "budgets": [
+    0,
+    50,
+    100,
+    200,
+    400
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "epochs": 600,
+   "pool": 4000,
+   "pool_seed": 6,
+   "strategies": [
+    "random",
+    "disagreement",
+    "physics_boundary",
+    "random_physics_inputs"
+   ]
+  },
+  "fidelity_cells": 500,
+  "speed": {
+   "cells": 200,
+   "repeats": 5
+  }
+ },
+ "environment": {
+  "python": "3.12.15",
+  "machine": "arm64",
+  "numpy": "2.5.5",
+  "torch": "2.16.0",
+  "pybamm": "26.12.1.0"
+ }
+}
