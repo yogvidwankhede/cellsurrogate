@@ -1,0 +1,15 @@
+{
+  "output": "build/smoke",
+  "sizes": {"train": 120, "calibration": 40, "test": 40, "far": 80, "pool": 80},
+  "data_seeds": {"train": 1, "calibration": 2, "test": 3, "far": 4, "pool": 5},
+  "model_seeds": [0],
+  "models": ["nearest_neighbour", "quadratic_ridge", "kernel_ridge", "mlp_ensemble",
+             "mlp_ensemble_physics", "deeponet_ensemble"],
+  "ensemble": {"members": 2, "epochs": 15, "width": 32},
+  "bad_curve_mv": 10.0,
+  "conformal": {"coverage": 0.9, "recalibration_labels": [20, 50], "draws": 5, "tilted_cells": 50},
+  "active": {"budgets": [0, 10], "seeds": [0], "epochs": 10, "pool": 60, "pool_seed": 6,
+             "strategies": ["random", "disagreement", "physics_boundary", "random_physics_inputs"]},
+  "fidelity_cells": 30,
+  "speed": {"cells": 10, "repeats": 1}
+}

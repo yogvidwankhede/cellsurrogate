@@ -1,2 +1,6 @@
 __pycache__/
 *.log
+.venv/
+.ruff_cache/
+.pytest_cache/
+build/
