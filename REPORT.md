@@ -272,19 +272,19 @@ Consequences:
 
 ## 7. Speed
 
-One CPU thread on an Apple M4 Max, median of 5 passes over 200 in-range cells. The machine was
-shared and heavily loaded during timing (load average is in `results/speed.json`), so read these
-as rough.
+One CPU thread on an Apple M4 Max, median of 5 passes over 200 in-range cells. The machine is
+shared (load average is in `results/speed.json`), so read these as rough: an earlier run under much
+heavier load gave 77x and 16x for the one-cell speed-ups below.
 
 <!-- table:speed -->
 |  | One cell at a time (ms) | Batched, per cell (ms) |
 |---|---|---|
-| SPMe | 4.125 | 2.184 |
-| DFN | 12.397 | 11.258 |
-| Surrogate (5 members) | 0.054 | 0.003 |
-| Depletion check | 0.210 | 0.062 |
-| Speed-up over SPMe, surrogate alone | 77x | 645x |
-| Speed-up over SPMe, check included | 16x | 33x |
+| SPMe | 3.193 | 1.839 |
+| DFN | 9.857 | 9.459 |
+| Surrogate (5 members) | 0.053 | 0.003 |
+| Depletion check | 0.179 | 0.052 |
+| Speed-up over SPMe, surrogate alone | 60x | 699x |
+| Speed-up over SPMe, check included | 14x | 34x |
 <!-- /table -->
 
 The depletion check costs more than the ensemble. Including it, and comparing batched against
