@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "cellsurrogate: when to distrust a neural surrogate of battery discharge curves"
+type: software
+authors:
+  - family-names: Wankhede
+    given-names: Yogvid
+version: 0.1.0
+date-released: 2026-12-27
+license: Apache-2.0
+repository-code: "https://github.com/yogvidwankhede/cellsurrogate"

@@ -168,3 +168,14 @@ as rough.
 
 - [REPORT.md](REPORT.md): methods, all results, negative results.
 - [RESEARCH.md](RESEARCH.md): open questions, next experiments and how to run them.
+
+## Licence, citation and data
+
+Code, figures and result files are Apache-2.0 ([LICENSE](LICENSE)). To cite, see
+[CITATION.cff](CITATION.cff).
+
+No measured or third-party data is committed: every file in `results/` comes from simulations
+run here. The cell is PyBaMM's `Chen2020` parameter set (C.-H. Chen et al., J. Electrochem. Soc.
+167, 080534, 2020), including the electrolyte properties PyBaMM takes from Nyman et al. (2008).
+PyBaMM (BSD 3-Clause) is installed as a dependency; neither it nor its parameter files are copied
+into this repository.
