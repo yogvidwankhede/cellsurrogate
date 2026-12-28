@@ -1,3 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellsurrogate"
+version = "0.1.0"
+description = "A neural surrogate for battery discharge curves, and where it stops being trustworthy"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "Yogvid Wankhede"}]
+dependencies = ["numpy>=2.0", "torch>=2.4", "pybamm>=26.6", "matplotlib>=3.9"]
+
+[tool.setuptools]
+packages = ["cellsurrogate"]
+
 [tool.ruff]
 line-length = 110
 
