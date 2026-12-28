@@ -11,5 +11,6 @@
   "active": {"budgets": [0, 10], "seeds": [0], "epochs": 10, "pool": 60, "pool_seed": 6,
              "strategies": ["random", "disagreement", "physics_boundary", "random_physics_inputs"]},
   "fidelity_cells": 30,
-  "speed": {"cells": 10, "repeats": 1}
+  "robustness": {"default": {}, "mesh_x2": {"refine": 2}, "cutoff_2.0V": {"cutoff": 2.0}},
+ "speed": {"cells": 10, "repeats": 1}
 }

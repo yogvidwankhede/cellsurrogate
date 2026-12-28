@@ -7,11 +7,24 @@ A 5-member ensemble learns voltage and capacity from PyBaMM's single particle mo
 electrolyte (SPMe, Chen2020, 5 Ah) at 0.2C to 1.5C. It is then asked about 1.5C to 2.5C, rates it
 never saw, where SPMe says many cells run out of electrolyte and deliver under half their capacity.
 
-**The main finding is that most of that collapse does not survive the higher-fidelity
-Doyle-Fuller-Newman (DFN) model.** SPMe drives the electrolyte concentration below zero, which is
-not physical; DFN does not, and most of the same cells keep delivering charge.
+**The main finding is that SPMe greatly overstates that collapse.** It drives the electrolyte
+concentration below zero, which is not physical. In the higher-fidelity Doyle-Fuller-Newman (DFN)
+model most of the same cells still deliver more than half their capacity, though noticeably less
+than other cells: the loss is real, its severity is not.
 
 ![Three faster-rate cells: SPMe, DFN and the surrogate](figures/curves.png)
+
+## What you can trust it for
+
+| Use | Verdict | Evidence |
+|---|---|---|
+| Stand in for SPMe at 0.2C to 1.5C, on these four inputs | Yes | Median curve error 0.07 mV, 95th percentile 0.31 mV |
+| Stand in for DFN at 0.2C to 1.5C | Only to SPMe's own accuracy | Median 3.9 mV, 95th percentile 10.4 mV |
+| Predict SPMe at 1.5C to 2.5C | Only with the depletion check, and check the tail | About a fifth of accepted cells are still wrong by more than 10 mV |
+| Predict DFN at 1.5C to 2.5C | No | Median 23 mV, 95th percentile 59 mV |
+| Say which cells collapse in DFN | No | Most of the check's flags are false alarms for DFN |
+| Trust its 90% bands outside the training rates | No | Coverage of SPMe falls to 56% |
+| Real cells, other chemistries, temperatures, ageing, drive cycles | Untested | No measured data is used anywhere |
 
 ## Headline results
 
@@ -46,6 +59,56 @@ which cells were drawn, not a different training set or parameter set.
   surrogate differs from SPMe. A better surrogate of SPMe would not help.
 
 ![Capacity against the physics depletion margin](figures/collapse_map.png)
+
+## Is the disagreement with DFN an artefact?
+
+The same 500 faster-rate cells, re-simulated with both models under other settings:
+
+<!-- table:robustness -->
+| Setting | SPMe collapses | DFN collapses | Both collapse | SPMe cells that change side | DFN cells that change side |
+|---|---|---|---|---|---|
+| Default settings | 97 of 500 | 7 of 497 | 7 | +0 / -0 | +0 / -0 |
+| Solver tolerances 1e-9 | 97 of 500 | 7 of 500 | 7 | +0 / -0 | +0 / -0 |
+| SciPy BDF instead of SUNDIALS | 97 of 500 | not run |  | +0 / -0 |  |
+| Mesh 2x (cell and particles) | 96 of 500 | 6 of 500 | 6 | +0 / -1 | +0 / -1 |
+| Mesh 4x through the cell, 2x particles | 96 of 500 | 6 of 500 | 6 | +0 / -1 | +0 / -1 |
+| Lower cut-off 2.0 V | 67 of 500 | 7 of 497 | 7 | +0 / -30 | +0 / -0 |
+| Lower cut-off 3.0 V | 109 of 500 | 23 of 500 | 23 | +12 / -0 | +16 / -0 |
+| PyBaMM concentration floors lower | 98 of 500 | 7 of 496 | 7 | +1 / -0 | +0 / -0 |
+| PyBaMM concentration floors higher | 84 of 500 | 7 of 497 | 7 | +0 / -13 | +0 / -0 |
+<!-- /table -->
+
+- **Not the solver or the mesh.** Tighter tolerances and SciPy's integrator leave the SPMe count
+  unchanged, and a finer mesh moves each model's count by one. Every discharge that solves ends at
+  the voltage cut-off.
+- **The size of SPMe's count does depend on modelling choices.** Moving the lower cut-off from the
+  parameter set's 2.5 V, or PyBaMM's floors on electrolyte concentration (which act only where the
+  concentration is near or below zero), changes it substantially. Read "97 cells" as a property of
+  SPMe at default settings, not a physical count.
+- **The direction does not change:** counting collapse as under 2.5 Ah, SPMe collapses several
+  times as many cells as DFN under every setting tried.
+
+**The threshold matters too.** "Collapse" at 2.5 Ah is a choice. The cells SPMe collapses are not
+healthy in DFN:
+
+<!-- table:dfn_on_collapses -->
+| DFN capacity (Ah, default settings) | Cells | Minimum | 5% | Median | 95% | Maximum |
+|---|---|---|---|---|---|---|
+| Cells SPMe collapses | 97 | 1.76 | 2.46 | 3.39 | 4.29 | 4.44 |
+| Cells SPMe does not collapse | 400 | 2.56 | 3.67 | 4.82 | 4.93 | 4.97 |
+<!-- /table -->
+
+Counts at other thresholds (default settings):
+
+<!-- table:thresholds -->
+| Collapse defined as capacity below | SPMe | DFN | Cells |
+|---|---|---|---|
+| 0.5 Ah | 73 | 0 | 497 |
+| 1.5 Ah | 91 | 0 | 497 |
+| 2.5 Ah | 97 | 7 | 497 |
+| 3.5 Ah | 113 | 67 | 497 |
+| 4.0 Ah | 132 | 112 | 497 |
+<!-- /table -->
 
 ## How it works
 
@@ -100,8 +163,9 @@ physics check calls depleted are far wider than any real voltage, which means "d
 
 ![Coverage and width after recalibration](figures/recalibration.png)
 
-**Active learning.** Choosing cells by ensemble disagreement helps only at the largest budget
-tried. Choosing cells near the predicted depletion boundary makes the surrogate much worse.
+**Active learning.** Choosing cells by ensemble disagreement leaves the median error worse than
+random choice at every budget, and beats it on the 95th percentile only at the largest one tried.
+Choosing cells near the predicted depletion boundary makes the surrogate much worse.
 
 ![Active learning](figures/active_learning.png)
 

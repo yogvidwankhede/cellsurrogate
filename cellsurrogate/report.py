@@ -7,6 +7,10 @@ import json
 import re
 import sys
 
+import numpy as np
+
+from .simulate import COLLAPSE_AH
+
 DOCUMENTS = ("README.md", "REPORT.md")
 
 
@@ -34,6 +38,11 @@ MODELS = {"nearest_neighbour": "Nearest neighbour", "quadratic_ridge": "Quadrati
 SCORES = {"depletion_margin": "Depletion margin (physics)", "ensemble_disagreement": "Ensemble disagreement",
           "knn_distance": "Distance to training data (kNN)", "mahalanobis": "Mahalanobis distance",
           "c_rate_over_electrolyte": "Rate / electrolyte concentration", "c_rate": "Discharge rate alone"}
+VARIANTS = {"default": "Default settings", "tight_tolerance": "Solver tolerances 1e-9",
+            "scipy_solver": "SciPy BDF instead of SUNDIALS", "mesh_x2": "Mesh 2x (cell and particles)",
+            "mesh_x4": "Mesh 4x through the cell, 2x particles", "cutoff_2.0V": "Lower cut-off 2.0 V",
+            "cutoff_3.0V": "Lower cut-off 3.0 V", "floors_100x_lower": "PyBaMM concentration floors lower",
+            "floors_higher": "PyBaMM concentration floors higher"}
 STRATEGIES = {"random": "Random", "disagreement": "Ensemble disagreement",
               "physics_boundary": "Physics boundary", "random_physics_inputs": "Random, physics inputs"}
 
@@ -144,6 +153,33 @@ def tables():
           spread(key, "lowest_electrolyte_ratio", lambda v: f"{round(v, 3) + 0.0:.3f}")]
          for label, key in (("SPMe, default mesh", "spme_default"), ("SPMe, 3x mesh", "spme_fine"),
                             ("DFN, default mesh", "dfn_default"), ("DFN, 3x mesh", "dfn_fine"))])
+    robust = load("robustness")
+
+    def count(variant, model):
+        m = variant.get(model)
+        return "not run" if m is None else f"{m['collapsed']} of {m['n']}"
+
+    def flips(m):
+        return "" if m is None else f"+{m['newly_collapsed']} / -{m['no_longer_collapsed']}"
+
+    out["robustness"] = table(
+        ["Setting", "SPMe collapses", "DFN collapses", "Both collapse", "SPMe cells that change side",
+         "DFN cells that change side"],
+        [[VARIANTS.get(key, key), count(v, "spme"), count(v, "dfn"),
+          str(v["paired"]["both_collapsed"]) if "paired" in v else "", flips(v.get("spme")),
+          flips(v.get("dfn"))] for key, v in robust["variants"].items()])
+    out["thresholds"] = table(
+        ["Collapse defined as capacity below", "SPMe", "DFN", "Cells"],
+        [[f"{t['capacity_ah']} Ah", str(t["spme"]), str(t["dfn"]),
+          str(robust["variants"]["default"]["paired"]["n"])] for t in robust["thresholds"]])
+    with np.load("results/raw/robustness.npz") as z:
+        a, b = z["default/spme"], z["default/dfn"]
+    solved = np.isfinite(b)
+    out["dfn_on_collapses"] = table(
+        ["DFN capacity (Ah, default settings)", "Cells", "Minimum", "5%", "Median", "95%", "Maximum"],
+        [[label, str(int(mask.sum()))] + [f"{v:.2f}" for v in np.percentile(b[mask], [0, 5, 50, 95, 100])]
+         for label, mask in (("Cells SPMe collapses", solved & (a < COLLAPSE_AH)),
+                             ("Cells SPMe does not collapse", solved & (a >= COLLAPSE_AH)))])
     s = speed["seconds_per_cell"]
 
     def ms(value):

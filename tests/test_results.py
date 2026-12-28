@@ -27,6 +27,22 @@ class CommittedResults(unittest.TestCase):
 
         self.assertTrue(np.all(error(pred) < error(spme)))
 
+    def test_disagreement_with_dfn_holds_under_every_setting(self):
+        variants = report.load("robustness")["variants"]
+        default = variants["default"]
+        for name, v in variants.items():
+            if "paired" in v:
+                self.assertGreater(v["paired"]["spme_collapsed"], 4 * v["paired"]["dfn_collapsed"], name)
+            if name.startswith(("tight", "scipy", "mesh")):
+                for model in ("spme", "dfn"):
+                    if model in v:
+                        change = abs(v[model]["collapsed"] - default[model]["collapsed"])
+                        self.assertLessEqual(change, 1, (name, model))
+            for model in ("spme", "dfn"):
+                if model in v:
+                    self.assertLessEqual(set(v[model]["ended_by"]),
+                                         {"event: Minimum voltage [V]", "solver failed"})
+
     def test_no_local_paths_in_results(self):
         for folder, _, names in os.walk("results"):
             for name in names:
