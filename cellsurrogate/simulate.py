@@ -21,9 +21,14 @@ COLLAPSE_AH = 0.5 * CAPACITY_AH
 class Simulator:
     """SPMe by default; pass model="DFN" for the higher-fidelity Doyle-Fuller-Newman model."""
 
-    def __init__(self, model="SPMe", num_threads=1, refine=1):
-        """refine > 1 multiplies the mesh points through the cell and tightens the solver."""
+    def __init__(self, model="SPMe", num_threads=1, refine=1, tolerance=None, cutoff=None,
+                 solver="idaklu", particle_refine=1):
+        """refine > 1 multiplies the mesh points through the cell, particle_refine those in the
+        particles. tolerance sets both solver tolerances (1e-8 when the mesh is refined), cutoff the
+        lower voltage limit in volts, and solver is "idaklu" or "scipy" (SciPy BDF, SPMe only)."""
         params = pybamm.ParameterValues("Chen2020")
+        if cutoff is not None:
+            params["Lower voltage cut-off [V]"] = cutoff
         neg = params["Negative particle diffusivity [m2.s-1]"]
         pos = params["Positive particle diffusivity [m2.s-1]"]
         params.update({
@@ -33,11 +38,18 @@ class Simulator:
             "Initial concentration in electrolyte [mol.m-3]": pybamm.InputParameter("electrolyte"),
         })
         chemistry = getattr(pybamm.lithium_ion, model)()
-        mesh = {k: v * refine for k, v in chemistry.default_var_pts.items() if k.startswith("x_")}
-        tolerance = {} if refine == 1 else {"rtol": 1e-8, "atol": 1e-8}
+        mesh = {k: v * (refine if k.startswith("x_") else particle_refine)
+                for k, v in chemistry.default_var_pts.items() if k.startswith(("x_", "r_"))}
+        if tolerance is None and refine > 1:
+            tolerance = 1e-8
+        tolerances = {} if tolerance is None else {"rtol": tolerance, "atol": tolerance}
+        if solver == "scipy":  # independent of SUNDIALS; SPMe has no algebraic equations
+            engine = pybamm.ScipySolver(method="BDF", **tolerances)
+        else:
+            engine = pybamm.IDAKLUSolver(options={"num_threads": num_threads}, **tolerances)
         self.sim = pybamm.Simulation(
             chemistry, parameter_values=params, var_pts={**chemistry.default_var_pts, **mesh},
-            solver=pybamm.IDAKLUSolver(options={"num_threads": num_threads}, **tolerance))
+            solver=engine)
 
     @staticmethod
     def inputs(x):

@@ -5,14 +5,15 @@ What is open, what to try next, and where to plug it in.
 ## Start here
 
 `make setup`, `make test`, then `make smoke` (a few minutes, writes to `build/`).
-`make reproduce` rebuilds every committed result, figure and table; about twenty minutes on an
-Apple M4 Max, more than half of it active learning. Stages can be run one at a time:
+`make reproduce` rebuilds every committed result, figure and table; about three quarters of an hour
+on an Apple M4 Max, mostly active learning and the robustness study. Stages can be run one at a time:
 
 | Command | Writes |
 |---|---|
 | `python -m cellsurrogate.experiment` | `results/surrogate.json`, `results/raw/cells.npz` |
 | `python -m cellsurrogate.active` | `results/active_learning.json`, `raw/active_learning.npz` |
 | `python -m cellsurrogate.fidelity` | `results/dfn.json`, `raw/dfn.npz` |
+| `python -m cellsurrogate.robustness` | `results/robustness.json`, `raw/robustness.npz` (the slowest stage after active learning) |
 | `python -m cellsurrogate.speed` | `results/speed.json` |
 | `python -m cellsurrogate.intervals` | `results/intervals.json` (needs the stages above) |
 | `python -m cellsurrogate.figures` | `figures/*.png` |
@@ -52,6 +53,9 @@ give it its own `output` folder so committed results are not overwritten.
    regressors on each side may handle the sharp boundary better. SPMe gives the labels for free.
 7. **Real data.** Public cycling data sets exist. Whether any matches this cell closely enough has
    not been checked here.
+
+A setting to try in the robustness study is added under `robustness` in the config: any keyword
+of `Simulator`, plus `floor` (PyBaMM concentration floors) and `models`.
 
 ## Before claiming anything
 

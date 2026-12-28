@@ -5,8 +5,8 @@
 A neural ensemble trained on PyBaMM SPMe discharges at 0.2C to 1.5C is accurate in range and fails
 badly on part of the 1.5C to 2.5C range, where SPMe predicts that cells deliver a small fraction of
 their capacity. A parameter-free electrolyte depletion estimate identifies those cells in advance.
-Re-simulating the same cells with the Doyle-Fuller-Newman (DFN) model shows that most of the
-predicted collapse is specific to SPMe. The practical lesson: warning signals, uncertainty bands
+Re-simulating the same cells with the Doyle-Fuller-Newman (DFN) model shows that SPMe greatly
+overstates it: the same cells mostly lose capacity in DFN too, but far less. The practical lesson: warning signals, uncertainty bands
 and active learning were all measured against a simulator that is unreliable exactly where they
 were being tested.
 
@@ -171,13 +171,13 @@ Three seeds, medians shown.
 
 ![Active learning](figures/active_learning.png)
 
-Negative results. Disagreement sampling is worse than random on the 95th percentile at small
-budgets and ahead only at the largest. Sampling nearest the predicted depletion boundary is much
+Negative results. Disagreement sampling has a worse median error than random at every budget. It
+is worse on the 95th percentile at small budgets and ahead only at the largest. Sampling nearest the predicted depletion boundary is much
 worse than not adding data at all: the cells with margin near zero mostly do not collapse, so the
 first hundred labels contain no collapsed cell, and error on the rest of the range grows. Why the
 error grows that much was not investigated.
 
-## 6. Does the collapse exist? The DFN check
+## 6. How real is the collapse? The DFN check
 
 <!-- table:dfn -->
 |  | In range | Faster rates |
@@ -191,7 +191,8 @@ error grows that much was not investigated.
 
 ![SPMe, DFN and the surrogate on three cells](figures/curves.png)
 
-Most cells that SPMe collapses deliver more than half their capacity in DFN. In SPMe the
+Most cells that SPMe collapses deliver more than half their capacity in DFN, though less than
+other cells (table below). In SPMe the
 electrolyte concentration falls below zero, which is impossible; in DFN it approaches zero and the
 reaction moves elsewhere in the electrode. A mesh three times finer with tighter tolerances:
 
@@ -204,8 +205,62 @@ reaction moves elsewhere in the electrode. A mesh three times finer with tighter
 | DFN, 3x mesh | 2.54 to 4.35 | 0.000 to 0.000 |
 <!-- /table -->
 
-Deeply collapsed SPMe cells do not move with refinement. Borderline ones do, so the exact SPMe
-collapse count depends on the default mesh.
+Deeply collapsed SPMe cells do not move with refinement. Borderline ones do.
+
+That check covered ten cells. `cellsurrogate/robustness.py` repeats the whole comparison on all
+500 faster-rate cells under each setting below.
+
+<!-- table:robustness -->
+| Setting | SPMe collapses | DFN collapses | Both collapse | SPMe cells that change side | DFN cells that change side |
+|---|---|---|---|---|---|
+| Default settings | 97 of 500 | 7 of 497 | 7 | +0 / -0 | +0 / -0 |
+| Solver tolerances 1e-9 | 97 of 500 | 7 of 500 | 7 | +0 / -0 | +0 / -0 |
+| SciPy BDF instead of SUNDIALS | 97 of 500 | not run |  | +0 / -0 |  |
+| Mesh 2x (cell and particles) | 96 of 500 | 6 of 500 | 6 | +0 / -1 | +0 / -1 |
+| Mesh 4x through the cell, 2x particles | 96 of 500 | 6 of 500 | 6 | +0 / -1 | +0 / -1 |
+| Lower cut-off 2.0 V | 67 of 500 | 7 of 497 | 7 | +0 / -30 | +0 / -0 |
+| Lower cut-off 3.0 V | 109 of 500 | 23 of 500 | 23 | +12 / -0 | +16 / -0 |
+| PyBaMM concentration floors lower | 98 of 500 | 7 of 496 | 7 | +1 / -0 | +0 / -0 |
+| PyBaMM concentration floors higher | 84 of 500 | 7 of 497 | 7 | +0 / -13 | +0 / -0 |
+<!-- /table -->
+
+<!-- table:dfn_on_collapses -->
+| DFN capacity (Ah, default settings) | Cells | Minimum | 5% | Median | 95% | Maximum |
+|---|---|---|---|---|---|---|
+| Cells SPMe collapses | 97 | 1.76 | 2.46 | 3.39 | 4.29 | 4.44 |
+| Cells SPMe does not collapse | 400 | 2.56 | 3.67 | 4.82 | 4.93 | 4.97 |
+<!-- /table -->
+
+<!-- table:thresholds -->
+| Collapse defined as capacity below | SPMe | DFN | Cells |
+|---|---|---|---|
+| 0.5 Ah | 73 | 0 | 497 |
+| 1.5 Ah | 91 | 0 | 497 |
+| 2.5 Ah | 97 | 7 | 497 |
+| 3.5 Ah | 113 | 67 | 497 |
+| 4.0 Ah | 132 | 112 | 497 |
+<!-- /table -->
+
+- **Severity, not existence.** DFN agrees that these are the weak cells: they deliver less than
+  the others. The ratio between the two models' collapse counts is large at 2.5 Ah and shrinks as
+  the threshold rises towards a typical capacity, so no single "collapse rate" should be quoted
+  without its threshold.
+
+- **Numerics.** Tighter tolerances, an integrator that does not use SUNDIALS (SciPy BDF, SPMe
+  only) and finer meshes change the counts by at most one cell per model, although a few
+  individual SPMe capacities move by up to 0.8 Ah. The handful of DFN solves that fail at default
+  settings succeed with tighter tolerances, and none of them collapses.
+- **Cut-off.** Every solved discharge ends at the lower voltage limit, so the limit matters. A
+  lower one lets SPMe's starved cells run on; a higher one catches more cells in both models.
+- **Concentration floors.** PyBaMM clips the electrolyte concentration used in its diffusivity,
+  conductivity and logarithm terms. DFN barely reaches the floors and its count does not move.
+  SPMe goes below zero, so its count depends on where the floors are put. This is the clearest
+  sign that the deep SPMe collapses come from a model outside its validity, where the numbers it
+  returns are set partly by numerical safeguards.
+
+So the gap between SPMe and DFN is real under every setting tried, and the exact number of SPMe
+collapses is not a robust quantity. Neither model is ground truth. DFN with these settings has not
+been compared with measurements here.
 
 Consequences:
 
@@ -240,7 +295,8 @@ batched, is the honest number. Training takes additional time that only pays off
 - No measured data. Nothing here says how a real cell behaves.
 - One parameter set, four varied inputs, isothermal, no ageing, constant current.
 - The surrogate learns SPMe. Sections 2 to 5 measure agreement with SPMe only.
-- DFN is used to check, not to train. It failed to solve a few far cells, which are excluded.
+- DFN is used to check, not to train. At default settings it failed to solve a few far cells,
+  which are excluded from the paired comparison (section 6 shows they do not change it).
 - The bootstrap and Wilson intervals cover test-cell sampling only.
 - Active-learning runs use fewer training epochs than the main ensemble, and three seeds.
 - No claim of novelty is made for any method here.
